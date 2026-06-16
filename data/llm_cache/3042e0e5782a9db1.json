@@ -1,0 +1,1 @@
+[" = 4 THEN DATE_TRUNC('year', CURRENT_DATE) + INTERVAL '15 months' ELSE DATE_TRUNC('year', CURRENT_DATE) + INTERVAL '3 months' END`\n    *   Let's use `MAKE_DATE` which is very clean in PostgreSQL:\n        *   `MAKE_DATE(CAST(EXTRACT(YEAR FROM CURRENT_DATE)", "gemini-3.5-flash", 1681, 82]

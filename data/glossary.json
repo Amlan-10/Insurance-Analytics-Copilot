@@ -1,0 +1,151 @@
+{
+  "version": "1.0",
+  "domain": "Non-Life Insurance (India)",
+  "terms": [
+    {
+      "term": "Premium Leakage",
+      "aliases": ["premium erosion", "premium reduction on renewal"],
+      "definition": "The reduction in premium amount when a policy is renewed at a lower premium than the previous term. Calculated as (Previous Premium - Current Renewal Premium). A key indicator of underwriting discipline and customer retention quality.",
+      "sql_hint": "Compare policy_premium.premium_amount between current and previous policy terms linked via policy.parent_policy_id",
+      "related_tables": ["policy", "policy_premium"],
+      "example_query": "SELECT SUM(prev_pp.premium_amount - curr_pp.premium_amount) as total_leakage FROM policy curr JOIN policy prev ON curr.parent_policy_id = prev.policy_id ..."
+    },
+    {
+      "term": "Gross Written Premium",
+      "aliases": ["GWP", "written premium", "total premium"],
+      "definition": "The total premium income written by the insurer before deducting reinsurance cessions. Represents the company's top-line revenue metric.",
+      "sql_hint": "SUM(policy_premium.premium_amount) WHERE premium_type = 'GROSS' and payment_status = 'PAID'",
+      "related_tables": ["policy_premium"],
+      "kpi": true
+    },
+    {
+      "term": "Net Written Premium",
+      "aliases": ["NWP"],
+      "definition": "Gross Written Premium minus reinsurance ceded premium. Represents the premium retained by the insurer after risk transfer.",
+      "sql_hint": "GWP minus SUM(reinsurance.ceded_premium)",
+      "related_tables": ["policy_premium", "reinsurance"]
+    },
+    {
+      "term": "Loss Ratio",
+      "aliases": ["claims ratio", "loss ratio %"],
+      "definition": "Claims Incurred divided by Net Earned Premium, expressed as a percentage. A loss ratio below 70% is generally considered healthy for non-life insurers in India.",
+      "formula": "(Claims Incurred / Net Earned Premium) × 100",
+      "sql_hint": "SUM(claim.settled_amount) / SUM(policy_premium.premium_amount) * 100",
+      "related_tables": ["claim", "policy_premium"],
+      "kpi": true
+    },
+    {
+      "term": "Combined Ratio",
+      "aliases": ["combined operating ratio"],
+      "definition": "Loss Ratio plus Expense Ratio. A combined ratio below 100% indicates underwriting profitability.",
+      "formula": "Loss Ratio + Expense Ratio",
+      "related_tables": ["claim", "policy_premium"]
+    },
+    {
+      "term": "Renewal Ratio",
+      "aliases": ["retention ratio", "renewal rate", "persistency"],
+      "definition": "The percentage of policies that are renewed at the end of their term. Higher renewal ratio indicates better customer retention.",
+      "formula": "(Policies Renewed / Policies Due for Renewal) × 100",
+      "sql_hint": "COUNT(policy WHERE is_renewal=TRUE) / COUNT(parent policies due for renewal) * 100",
+      "related_tables": ["policy"],
+      "kpi": true
+    },
+    {
+      "term": "Incurred But Not Reported",
+      "aliases": ["IBNR"],
+      "definition": "Estimated liability for claims that have occurred but not yet been reported to the insurer. A critical actuarial reserve.",
+      "related_tables": ["claim"]
+    },
+    {
+      "term": "Incurred Claims",
+      "aliases": ["claims incurred", "net claims"],
+      "definition": "Claims Paid + Change in Outstanding Claims Reserve + Change in IBNR. Represents the true cost of claims in a period.",
+      "related_tables": ["claim", "claim_payment"]
+    },
+    {
+      "term": "Sum Insured",
+      "aliases": ["SI", "insured amount", "coverage amount", "IDV"],
+      "definition": "The maximum amount the insurer will pay in the event of a claim. For motor insurance, this is called Insured Declared Value (IDV).",
+      "sql_hint": "policy.sum_insured",
+      "related_tables": ["policy"]
+    },
+    {
+      "term": "Active Policy",
+      "aliases": ["in-force policy", "live policy"],
+      "definition": "A policy that is currently in effect, with premium paid and not expired, cancelled, or lapsed.",
+      "sql_hint": "policy.policy_status = 'ACTIVE'",
+      "related_tables": ["policy"]
+    },
+    {
+      "term": "Lapsed Policy",
+      "aliases": ["lapse", "lapsed"],
+      "definition": "A policy that has terminated due to non-payment of premium. The coverage ceases on the due date if premium is not paid.",
+      "sql_hint": "policy.policy_status = 'LAPSED'",
+      "related_tables": ["policy"]
+    },
+    {
+      "term": "Endorsement",
+      "aliases": ["mid-term change", "policy modification", "rider"],
+      "definition": "A written amendment to an insurance policy that modifies the original terms, such as adding or removing coverage, changing the insured vehicle, or updating personal details.",
+      "sql_hint": "JOIN endorsement table",
+      "related_tables": ["endorsement"]
+    },
+    {
+      "term": "Claim Settlement Ratio",
+      "aliases": ["CSR", "settlement rate"],
+      "definition": "The percentage of claims settled out of total claims received in a given period. Higher CSR indicates faster, customer-friendly claim processing.",
+      "formula": "(Claims Settled / Total Claims Received) × 100",
+      "sql_hint": "COUNT(claim WHERE claim_status='SETTLED') / COUNT(claim) * 100",
+      "related_tables": ["claim"]
+    },
+    {
+      "term": "Turnaround Time",
+      "aliases": ["TAT", "days to settle", "settlement time"],
+      "definition": "The number of days from claim intimation to claim settlement. IRDAI mandates settlement within 30 days of receiving all documents.",
+      "sql_hint": "DATE_PART('day', claim.settlement_date - claim.intimation_date)",
+      "related_tables": ["claim"]
+    },
+    {
+      "term": "Outstanding Claims",
+      "aliases": ["pending claims", "open claims", "unsettled claims"],
+      "definition": "Claims that have been intimated but not yet settled — either under investigation or approved but payment pending.",
+      "sql_hint": "claim.claim_status IN ('INTIMATED', 'UNDER_INVESTIGATION', 'APPROVED')",
+      "related_tables": ["claim"]
+    },
+    {
+      "term": "Bancassurance",
+      "aliases": ["bank channel", "bancassurance channel"],
+      "definition": "Distribution of insurance products through banking channels. A major distribution channel in India alongside direct and agency channels.",
+      "sql_hint": "agent.agent_type = 'Bancassurance'",
+      "related_tables": ["agent"]
+    },
+    {
+      "term": "Financial Year",
+      "aliases": ["FY", "fiscal year", "current FY"],
+      "definition": "In India, the insurance financial year runs from April 1 to March 31. 'Current FY' means April 1 of the current year to March 31 of the next year.",
+      "sql_hint": "EXTRACT(MONTH FROM date) >= 4 for start of FY; use DATE_TRUNC or date comparisons",
+      "related_tables": ["policy", "policy_premium", "claim"]
+    },
+    {
+      "term": "Quarter",
+      "aliases": ["Q1", "Q2", "Q3", "Q4", "last quarter", "current quarter"],
+      "definition": "Insurance quarters in India: Q1 = Apr-Jun, Q2 = Jul-Sep, Q3 = Oct-Dec, Q4 = Jan-Mar.",
+      "sql_hint": "Use DATE_TRUNC('quarter', date) or explicit month ranges",
+      "related_tables": ["policy_premium", "claim"]
+    },
+    {
+      "term": "Third Party",
+      "aliases": ["TP", "third-party liability"],
+      "definition": "Mandatory motor insurance covering damage or injury caused to a third party. Required by law in India under the Motor Vehicles Act.",
+      "sql_hint": "product.product_code = 'MOT-TP' or claim.claim_type = 'THIRD_PARTY'",
+      "related_tables": ["product", "claim"]
+    },
+    {
+      "term": "Reinsurance",
+      "aliases": ["RI", "cession", "retrocession"],
+      "definition": "The practice of an insurer transferring a portion of risk to another insurer (reinsurer) in exchange for a portion of premium, to limit exposure to large losses.",
+      "sql_hint": "JOIN reinsurance table",
+      "related_tables": ["reinsurance"]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+["SELECT SUM(pp.premium_amount) AS total_premium_collected\nFROM policy_premium pp\nWHERE pp.payment_status = 'PAID'\n  AND EXTRACT(YEAR FROM pp.paid_date - INTERVAL '3 months') = EXTRACT(YEAR FROM CURRENT_DATE - INTERVAL '3 months')", "gemini-3.5-flash", 1635, 67]

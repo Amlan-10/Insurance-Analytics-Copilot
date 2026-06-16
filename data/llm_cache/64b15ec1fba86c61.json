@@ -1,0 +1,1 @@
+["SELECT\n    agent_name,\n    SUM(premium_amount) AS gross_written_premium\nFROM v_policy_summary\nWHERE issue_date >= CASE \n    WHEN EXTRACT(MONTH FROM CURRENT_DATE) >= 4 \n    -- If we are in Apr-Dec, the FY started April 1 of this year\n    THEN DATE_TRUNC('", "gemini-3.5-flash", 1399, 81]

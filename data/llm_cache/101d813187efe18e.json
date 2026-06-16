@@ -1,0 +1,1 @@
+["SELECT SUM(pp.premium_amount) AS total_premium_collected\nFROM policy_premium pp\nWHERE pp.paid_date >= CASE\n    WHEN EXTRACT(MONTH FROM CURRENT_DATE) >= 4 THEN DATE_TRUNC('year', CURRENT_DATE) + INTERVAL '3 months'\n    ELSE DATE_TRUNC('year', CURRENT_DATE) - INTERVAL '9 months'\nEND\nAND pp.paid_date <= CURRENT_DATE\nLIMIT 1000", "gemini-3.5-flash", 1758, 103]

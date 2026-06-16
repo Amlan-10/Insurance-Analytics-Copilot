@@ -1,0 +1,1 @@
+["SELECT\n    p.agent_id,\n    SUM(pp.premium_amount) AS gross_written_premium\nFROM policy p\nJOIN policy_premium pp ON p.policy_id = pp.policy_id\nWHERE p.issue_date >= CASE \n                        WHEN EXTRACT(MONTH FROM CURRENT_DATE) >= 4 \n                        THEN DATE_TRUNC('", "gemini-3.5-flash", 1418, 82]

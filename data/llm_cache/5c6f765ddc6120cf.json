@@ -1,0 +1,1 @@
+["SELECT COUNT(p.policy_id) AS active_policies_count\nFROM policy p\nWHERE p.policy_status = 'ACTIVE'\n  AND p.issue_date >= CURRENT_DATE - INTERVAL '30 days'", "gemini-3.5-flash", 1638, 49]
